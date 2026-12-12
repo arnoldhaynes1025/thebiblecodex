@@ -1,0 +1,7 @@
+# Development-only files (not part of the published site)
+.claude/
+tools/
+serve.py
+models/README.md
+__pycache__/
+.DS_Store

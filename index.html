@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Revelation Codex</title>
+  <meta name="description" content="An interactive 3D character codex of the Book of Revelation, with the full text in the Berean Standard Bible or King James Version, cross-references from both Testaments, and an original generative score." />
+  <meta name="theme-color" content="#05040a" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="media/icons/icon-180.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Revelation" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;800&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <!-- ============ COVER ============ -->
+  <section id="cover" class="view is-active" aria-label="Cover">
+    <div class="cover-art" id="cover-art" aria-hidden="true">
+      <div class="cover-art-bg"></div>
+      <div class="cover-rays"></div>
+      <figure class="cover-window">
+        <img src="media/cover-art.jpg" alt="" decoding="async" />
+        <span class="cover-window-shine"></span>
+      </figure>
+    </div>
+    <video id="cover-video" muted loop playsinline preload="none" hidden></video>
+    <canvas id="cover-canvas" aria-hidden="true"></canvas>
+    <div class="cover-vignette"></div>
+    <div class="cover-content">
+      <p class="eyebrow">The Apocalypse of John · A Character Codex</p>
+      <h1 class="cover-title"><span>R</span>EVELATION</h1>
+      <p class="cover-sub">“Write the things which thou hast seen.” <em>— Revelation 1:19</em></p>
+      <button id="enter-btn" class="enter-btn" type="button">
+        <span class="enter-ring"></span>
+        <span class="enter-label">Click to display more</span>
+      </button>
+      <button class="tour-btn" type="button" data-tour title="A self-running presentation of the codex (T)">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4z"/></svg>
+        <span>Watch the guided tour</span>
+      </button>
+      <p class="cover-hint" id="cover-hint">18 chapters · 43 visions · scripture &amp; its echoes · original score</p>
+    </div>
+  </section>
+
+  <!-- ============ CHAPTERS ============ -->
+  <section id="chapters" class="view" aria-label="Chapters">
+    <header class="topbar">
+      <button class="icon-btn" data-go="cover" aria-label="Back to cover">
+        <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <div class="topbar-title">
+        <span class="eyebrow">The Codex</span>
+        <h2>Choose a Chapter</h2>
+      </div>
+      <button class="icon-btn tour-mini" type="button" data-tour title="Guided tour (T)" aria-label="Start the guided tour">
+        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+      </button>
+    </header>
+    <p class="chapters-intro">Each seal opens a chapter. Break one to stand before its visions in 3D and read the Word alongside them.</p>
+    <div id="seal-grid" class="seal-grid"></div>
+  </section>
+
+  <!-- ============ VIEWER ============ -->
+  <section id="viewer" class="view" aria-label="Chapter viewer">
+    <canvas id="stage" aria-label="3D model viewer"></canvas>
+    <div class="stage-glow" id="stage-glow"></div>
+
+    <header class="topbar viewer-top">
+      <button class="icon-btn" data-go="chapters" aria-label="Back to chapters">
+        <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <nav id="chapter-tabs" class="chapter-tabs" aria-label="Chapters"></nav>
+    </header>
+
+    <div class="scene-heading">
+      <p class="eyebrow" id="scene-eyebrow">Chapter</p>
+      <h2 id="scene-title">—</h2>
+      <p class="scene-ref" id="scene-ref"></p>
+    </div>
+
+    <div id="model-status" class="model-status" hidden></div>
+    <figure id="stage-quote" class="stage-quote" aria-live="polite"></figure>
+    <p class="touch-hint" id="touch-hint">Touch the figure to hear it</p>
+    <div id="variant-dots" class="variant-dots"></div>
+
+    <!-- Film: an alternate way to witness a vision (scenes with a "video") -->
+    <div id="mode-tabs" class="mode-tabs" role="tablist" aria-label="View" hidden>
+      <i class="mode-thumb"></i>
+      <button type="button" role="tab" data-mode="3d"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg><span>3D Vision</span></button>
+      <button type="button" role="tab" data-mode="film"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><span>Watch Film</span></button>
+    </div>
+    <section id="film" class="film" aria-label="Film" hidden>
+      <div class="film-frame">
+        <video id="film-video" playsinline loop preload="metadata"></video>
+        <span class="film-crack" aria-hidden="true"></span>
+        <div class="film-cc" aria-live="polite"><p></p><cite></cite></div>
+        <button type="button" class="film-big" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
+        <div class="film-bar">
+          <button type="button" data-f="play" aria-label="Pause"><svg viewBox="0 0 24 24"><path class="i-pause" d="M8 5v14M16 5v14"/><path class="i-play" d="M8 5v14l11-7z"/></svg></button>
+          <div class="film-track"><div class="film-verses"></div><i class="film-fill"></i><input type="range" min="0" max="1000" value="0" aria-label="Seek" /></div>
+          <span class="film-time">0:00</span>
+          <button type="button" data-f="cc" aria-pressed="true" title="Scripture subtitles">CC</button>
+          <button type="button" data-f="mute" aria-label="Mute"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="wave" d="M16.5 8.5a5 5 0 0 1 0 7"/><path class="x" d="M16 9l6 6M22 9l-6 6"/></svg></button>
+          <button type="button" data-f="close" title="Back to the 3D vision">3D</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="stage-tools">
+      <button class="icon-btn" id="btn-rotate" aria-pressed="true" title="Auto-rotate">
+        <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-3-6.2"/><path d="M20 4v5h-5"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-reset" title="Reset view">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-full" title="Fullscreen">
+        <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-scripture" title="Show / hide scripture" aria-pressed="true">
+        <svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h5v18H6a2 2 0 0 1-2-2z"/><path d="M20 5a2 2 0 0 0-2-2h-5v18h5a2 2 0 0 0 2-2z"/></svg>
+      </button>
+    </div>
+
+    <aside id="scripture" class="scripture is-open" aria-label="Scripture">
+      <button class="sheet-handle" id="sheet-handle" aria-label="Expand scripture"></button>
+      <div class="scripture-head">
+        <div>
+          <div class="tr-row"><p class="eyebrow">Read Along</p>
+            <div class="tr-toggle" role="radiogroup" aria-label="Translation">
+              <button type="button" role="radio" data-tr="BSB" title="Berean Standard Bible: modern English (public domain)">BSB</button>
+              <button type="button" role="radio" data-tr="KJV" title="King James Version (1769)">KJV</button>
+              <i class="tr-thumb"></i>
+            </div>
+          </div>
+          <h3 id="passage-ref">—</h3>
+        </div>
+        <div class="head-btns">
+        <button id="btn-echoes" class="echo-jump" type="button" title="Jump to the Old &amp; New Testament passages this vision echoes">Echoes <b id="echo-count">0</b></button>
+        <button id="btn-narrate" class="narrate-btn" type="button">
+          <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          <span>Narrate</span>
+        </button>
+        <select id="voice-select" class="voice-select" title="Narration voice" aria-label="Narration voice"></select>
+        </div>
+      </div>
+      <div id="verses" class="verses"></div>
+      <p class="scripture-foot">Gold verses mark the moment this figure is drawn from · Echo cards light up the verse they tie to.</p>
+    </aside>
+
+    <div class="scene-rail-wrap">
+      <button class="rail-arrow" id="prev-scene" aria-label="Previous vision">
+        <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <div id="scene-rail" class="scene-rail" role="tablist"></div>
+      <button class="rail-arrow" id="next-scene" aria-label="Next vision">
+        <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+
+    <div id="drop-hint" class="drop-hint" hidden>Drop a .glb to preview it in this vision</div>
+  </section>
+
+  <button id="sound-btn" class="icon-btn sound-btn" type="button" aria-pressed="false" title="Music &amp; sound (M)">
+    <svg class="spk" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="wave" d="M16.5 8.5a5 5 0 0 1 0 7"/><path class="wave" d="M19 6a8.5 8.5 0 0 1 0 12"/><path class="mute" d="M16 9l6 6M22 9l-6 6"/></svg>
+    <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
+  </button>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="veil" class="veil"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
