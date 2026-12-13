@@ -131,6 +131,7 @@ export function createViewer(canvas, { onStatus, onTouch } = {}) {
     }
     // opts.freeze: skip the model's baked clip (it distorts the face); keep only the gentle whole-body breath.
     swapIn(object, opts.freeze ? [] : clips, placeholder, !!opts.still && !placeholder, !!opts.freeze);
+    setBackdrop(opts.backdrop || null);
     // opts.front: a one-sided diorama. Sweep across its open face instead of orbiting to the back.
     // opts.arc (degrees): sweep this total arc across the front instead (e.g. 180 = side to side).
     front = (!!opts.front || !!opts.arc) && !placeholder;
@@ -139,6 +140,35 @@ export function createViewer(canvas, { onStatus, onTouch } = {}) {
     controls.minAzimuthAngle = front ? -(opts.arc ? half : 1.05) : -Infinity;
     controls.maxAzimuthAngle = front ? (opts.arc ? half : 1.05) : Infinity;
     onStatus?.({ type: placeholder ? "missing" : "ready", url, label, clips: clips.map((c) => c.name) });
+  }
+
+  // opts.backdrop: a set piece standing on the ground behind the figure (e.g. the seven golden lampstands).
+  // { url, width (world units), z (how far behind the figure its centre sits) }
+  let backdrop = null, backdropKey = "";
+  async function setBackdrop(bd) {
+    const k = bd ? JSON.stringify(bd) : "";
+    if (k === backdropKey) return;
+    backdropKey = k;
+    if (backdrop) { const old = backdrop; old.userData.leaving = performance.now(); backdrop = null; setTimeout(() => stageRoot.remove(old), 700); }
+    if (!bd) return;
+    let gltf;
+    try { gltf = await load(bd.url); } catch { return; }
+    if (k !== backdropKey) return;
+    const obj = gltf.scene.clone(true);
+    obj.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    const box = measure(obj), size = box.getSize(new THREE.Vector3());
+    obj.scale.multiplyScalar((bd.width || 6) / Math.max(size.x, 1e-4));
+    measure(obj, box);
+    const c = box.getCenter(new THREE.Vector3());
+    obj.position.sub(new THREE.Vector3(c.x, box.min.y, c.z));
+    const holder = new THREE.Group();
+    holder.add(obj);
+    holder.position.z = -(bd.z ?? 1.4);
+    holder.rotation.y = bd.turn || 0;
+    holder.scale.setScalar(0.001);
+    holder.userData = { backdrop: true, born: performance.now() };
+    stageRoot.add(holder);
+    backdrop = holder;
   }
 
   function swapIn(object, clips, placeholder, still = false, freeze = false) {
@@ -349,6 +379,11 @@ export function createViewer(canvas, { onStatus, onTouch } = {}) {
     const now = performance.now();
     for (const child of [...stageRoot.children]) {
       const entry = child === current?.pivot ? current : null;
+      if (child.userData.backdrop) {
+        if (child.userData.leaving) { child.scale.multiplyScalar(0.86); continue; }
+        child.scale.setScalar(easeOutBack(Math.min((now - child.userData.born) / 1100, 1)));
+        continue;
+      }
       if (entry) {
         const k = Math.min((now - entry.born) / 900, 1);
         entry.kick = Math.max(0, entry.kick - dt * 1.6);

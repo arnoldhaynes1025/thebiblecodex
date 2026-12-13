@@ -11,6 +11,12 @@ export const SCENES = [
   "models": [
    "models/01/jesus.glb"
   ],
+  "backdrop": {
+   "url": "models/01/lampstands.glb",
+   "width": 6,
+   "z": 1.4
+  },
+  "front": true,
   "verses": [
    {
     "n": 12,

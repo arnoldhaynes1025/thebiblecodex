@@ -150,7 +150,7 @@ function openScene(ch, id) {
   renderVariants(scene);
   setupFilm(scene);
   viewer.setAccent(scene.accent);
-  viewer.show(scene.models[0], scene.title, { still: scene.idle === false, freeze: !!scene.freeze, front: !!scene.front, arc: scene.arc || 0 });
+  viewer.show(scene.models[0], scene.title, { still: scene.idle === false, freeze: !!scene.freeze, front: !!scene.front, arc: scene.arc || 0, backdrop: scene.backdrop });
 }
 
 function buildRail(ch) {
@@ -197,7 +197,7 @@ function renderVariants(scene) {
     d.addEventListener("click", () => {
       state.variant = i;
       box.querySelectorAll("button").forEach((b, j) => b.classList.toggle("is-active", j === i));
-      viewer.show(url, scene.title, { still: scene.idle === false, freeze: !!scene.freeze, front: !!scene.front, arc: scene.arc || 0 });
+      viewer.show(url, scene.title, { still: scene.idle === false, freeze: !!scene.freeze, front: !!scene.front, arc: scene.arc || 0, backdrop: scene.backdrop });
     });
     box.appendChild(d);
   });
