@@ -688,6 +688,7 @@ export const SCENES = [
   "models": [
    "models/11/seventh-trumpet.glb"
   ],
+  "freeze": true,
   "front": true,
   "verses": [
    {
@@ -727,6 +728,7 @@ export const SCENES = [
    "poster": "media/videos/11/temple-opened.jpg",
    "shake": true
   },
+  "freeze": true,
   "front": true,
   "verses": [
    {
@@ -946,6 +948,7 @@ export const SCENES = [
   "models": [
    "models/15/scene-heaven.glb"
   ],
+  "freeze": true,
   "front": true,
   "verses": [
    {
